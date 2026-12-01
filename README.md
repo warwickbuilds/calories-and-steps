@@ -398,7 +398,7 @@ Called "Food" before 0.12.0; the route is still `/food`.
 
 ## Versions and changelog
 
-App version: **0.30.0** (in `app.json` and `package.json`). Android's `versionCode` is worked out from it in `app.config.js` (major × 10,000 + minor × 100 + patch, so 0.2.0 is 200). Releases are tagged `v<version>`.
+App version: **0.30.1** (in `app.json` and `package.json`). Android's `versionCode` is worked out from it in `app.config.js` (major × 10,000 + minor × 100 + patch, so 0.2.0 is 200). Releases are tagged `v<version>`.
 
 Several PRs can merge between two releases, so not every version number gets its own release. Each release includes everything merged before it.
 
@@ -419,9 +419,11 @@ Several PRs can merge between two releases, so not every version number gets its
 | 0.27.0 (keyboard-aware screens) | Next release, once tagged |
 | 0.29.0 (step and calorie graph periods) | Next release, once tagged |
 | 0.30.0 (food database search) | Next release, once tagged |
+| 0.30.1 (esbuild security fix) | Next release, once tagged |
 
 | Date | Change | PR |
 | --- | --- | --- |
+| 2026-12-01 | Security fix for Dependabot alert GHSA-67mh-4wv8-2f99 (esbuild ≤ 0.24.2, moderate: its dev server let any website send it requests and read the answers). The old esbuild 0.18.20 came in through drizzle-kit → `@esbuild-kit/esm-loader` → `@esbuild-kit/core-utils`. A new `overrides` entry in `package.json` makes `@esbuild-kit/core-utils` use esbuild `^0.25.0`, so the lockfile now holds only esbuild 0.25.12 (drizzle-kit's own) and 0.28.2 (tsx's). Dev-only: esbuild is never in the app or the APK, and `npm run db:generate` still works. No app change, no DB migration. Version 0.30.1 | #37 |
 | 2026-11-27 | Food database search (Rick: "sometimes I don't have barcode but I know it should exist"): Add food can search Open Food Facts by name. New `src/lib/foodSearch.ts` (search-a-licious API at `search.openfoodfacts.org`, filtered by `countries:"en:<country>"` from the phone's region, falling back to every country; results without calories or repeated name and brand dropped) and `src/hooks/foodSearch.ts`; picking a result caches it in `food_ref` and opens `/product` with its barcode. Searches only on request, never per keystroke. 0.30.0 | This PR |
 | 2026-11-27 | AI accuracy benchmark tooling (`benchmark/`, not part of the app): a guide for collecting 30 weighed, photographed meals and 15 nutrition-label photos, CSV templates, a runner that sends each meal three ways (photo and description, photo only, description only) to several Gemini models through the app's own prompts and parsers, and a report with calorie error, bias, within-20% share, macro errors, run-to-run spread, speed and cost, plus a suggested default per test. Own `package.json` (tsx, sharp) so the app's dependencies don't change. No app change, no version bump | #34 |
 | 2026-11-27 | Step and calorie graph rework (Rick picked option A, "Periods", from four mockups: periods, trend line, calendar and calorie balance): the Steps and Calories history cards get **1W / 1M / 3M / 1Y** buttons (`Segmented`, like the Weight tab). Week and month show a bar per day; 3 months shows weekly averages and a year 4-week averages, so bars stay readable. From 1M up a solid line in the accent colour marks the period's average, with an Average / Target legend under the chart (new `average` prop on `StepsChart` and `CaloriesChart`). Totals, averages and the summary strips follow the period. Period maths in the new `src/lib/chartPeriods.ts` (`periodDays`, `periodBars`, `periodAxisLabels`, `periodBarLabel`, tested); `useCaloriesRange` replaces `useCaloriesWeek`. No DB migration, no new native code. Version 0.29.0 | #35 |
@@ -469,6 +471,7 @@ Several PRs can merge between two releases, so not every version number gets its
 | Expo Router | ~58.0.32 |
 | expo-sqlite | ~58.0.18 |
 | Drizzle ORM / drizzle-kit | ^0.45.4 / ^0.31.11 |
+| esbuild (dev only, pulled in by drizzle-kit; `overrides` keeps `@esbuild-kit/core-utils` on `^0.25.0` for GHSA-67mh-4wv8-2f99) | 0.25.12 |
 | Reanimated | 4.7.1 |
 | react-native-keyboard-controller (focused field scrolls above the keyboard; footers ride on it) | 1.22.7 |
 | react-native-svg | ^15.16.0 |
@@ -680,6 +683,7 @@ CI (`.github/workflows/ci.yml`) runs `npm test`, `npm run typecheck`, `npm run l
 - **Repo settings** (on GitHub, not in the code): the description, website and topics in the **About** box (gear icon on the repo's main page), and **Settings → Code security → Private vulnerability reporting** switched on so `SECURITY.md`'s **Report a vulnerability** button works.
 - **Adding a package**: use `npx expo install <package>` so it matches the SDK. If that can't reach Expo's servers, read the right version from `node -e 'console.log(require("expo/bundledNativeModules.json")["<package>"])'` and `npm install` it.
 - **expo-widgets patch** (`patches/expo-widgets+58.0.29.patch`, applied by `patch-package` from the `postinstall` script): it adds one thing, an `openUrl:<link>` button target that opens a link in the app, which is how a widget tap opens the Steps or Calories tab. When expo-widgets is upgraded, `patch-package` warns about the version (and fails `npm install` if the patch no longer applies), and `plugins/__tests__/plugins.test.js` goes red until the patch file matches. Re-apply the change to `WidgetInteractionAction.kt` in the new version and run `npx patch-package expo-widgets`, or drop the patch if expo-widgets has gained its own way to open a link from an Android widget.
+- **Security alerts and `overrides`**: when Dependabot flags a package that only comes in through another package, add a scoped entry under `overrides` in `package.json` (parent → package → fixed range), delete the old nested copy from `package-lock.json` if `npm install` keeps it (`npm ls <package>` shows it as `invalid`), reinstall and check `npm ls <package>`. The esbuild override (for `@esbuild-kit/core-utils`, used by drizzle-kit) can be removed once drizzle-kit no longer depends on `@esbuild-kit/esm-loader`; check with `npm ls esbuild` after upgrading drizzle-kit.
 - **Native modules**: after adding one, add its config plugin to `app.json` if it has one, then make a new EAS development build.
 - **Database changes**: edit `src/db/schema.ts`, run `npm run db:generate`, and check the SQL it writes into `drizzle/`. drizzle-kit asks about renames interactively and fails when it can't, so do a rename as two migrations (add the new column, then drop the old one) and hand-add any data backfill. Never edit a migration that has shipped. SQLite can't change a column's NOT NULL, so drizzle-kit rebuilds the table with `PRAGMA foreign_keys=OFF`, but that pragma does nothing inside the migration transaction and foreign keys are on, so dropping a parent table would cascade-delete its children. Rebuild children too (park their rows in a plain copy first), as `0005_body_check_optional.sql` does. `npm test` runs `src/db/__tests__/migrations.test.ts` against an in-memory SQLite database (`node:sqlite`) with foreign keys on to catch broken migrations and missing `BACKUP_TABLES` entries automatically.
 - **Upgrading the Expo SDK**: read the SDK release notes, run `npx expo install expo@^<new>` then `npx expo install --fix`, run all the checks, then make new development builds.
@@ -790,6 +794,7 @@ Everything we've discussed that is not built yet.
 - Read the date from a gallery photo's EXIF data and suggest it as the check-in date.
 
 **Open source, later**
+- Clear the open minimatch Dependabot alert (GHSA-g3hv-75wg-m249): the old copies come through Expo's `@expo/fingerprint` and Jest's coverage tools, so wait for an Expo SDK or Jest update rather than forcing minimatch 11 on them.
 - Dependabot or Renovate for dependency updates (grouped around Expo SDK upgrades, since Expo pins most versions).
 - GitHub Discussions for questions and ideas, and good-first-issue labels.
 - A listing on F-Droid or IzzyOnDroid, so people can install and update without GitHub. F-Droid needs reproducible builds and no Google-only parts, so it needs a check of Health Connect and the speech service.

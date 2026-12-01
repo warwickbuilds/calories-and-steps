@@ -1,6 +1,6 @@
 {
   "name": "calories-and-steps",
-  "version": "0.30.0",
+  "version": "0.30.1",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
@@ -90,5 +90,10 @@
   "homepage": "https://github.com/warwickbuilds/calories-and-steps#readme",
   "bugs": {
     "url": "https://github.com/warwickbuilds/calories-and-steps/issues"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.25.0"
+    }
   }
 }
