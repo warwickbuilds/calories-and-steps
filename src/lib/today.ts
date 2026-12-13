@@ -57,6 +57,19 @@ export function stepsAccessibility(steps: number | null, target: number): string
     : `Steps ${formatNumber(steps)} of ${formatNumber(target)}.`;
 }
 
+/**
+ * Meal to pre-select for a new entry at this time of day (phone's local time):
+ * breakfast 4:00–10:59, lunch 11:00–14:59, snacks 15:00–16:59, dinner 17:00–20:59,
+ * snacks again 21:00–3:59.
+ */
+export function mealForTime(at: Date = new Date()): MealType {
+  const h = at.getHours();
+  if (h >= 4 && h < 11) return 'breakfast';
+  if (h >= 11 && h < 15) return 'lunch';
+  if (h >= 17 && h < 21) return 'dinner';
+  return 'snack';
+}
+
 export const isMealType = (v: unknown): v is MealType => MEAL_TYPES.some((m) => m.value === v);
 
 export const isLocalDate = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);

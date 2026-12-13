@@ -1,4 +1,4 @@
-import { caloriesReadout, changeParts, macroSplit, stepsToGo, todayWeightChanges, weeklyChangeText } from '../today';
+import { caloriesReadout, changeParts, macroSplit, mealForTime, stepsToGo, todayWeightChanges, weeklyChangeText } from '../today';
 
 describe('caloriesReadout', () => {
   it('shows calories left', () => {
@@ -102,5 +102,24 @@ describe('changeParts and stepsToGo', () => {
   it('counts steps to go', () => {
     expect(stepsToGo(6580, 10000)).toBe('3,420 to go');
     expect(stepsToGo(10200, 10000)).toBe('Target hit');
+  });
+});
+
+describe('mealForTime', () => {
+  const at = (h: number, m = 0) => new Date(2026, 11, 13, h, m);
+  it.each([
+    [4, 0, 'breakfast'],
+    [10, 59, 'breakfast'],
+    [11, 0, 'lunch'],
+    [14, 59, 'lunch'],
+    [15, 0, 'snack'],
+    [16, 59, 'snack'],
+    [17, 0, 'dinner'],
+    [20, 59, 'dinner'],
+    [21, 0, 'snack'],
+    [0, 30, 'snack'],
+    [3, 59, 'snack'],
+  ])('%i:%i is %s', (h, m, meal) => {
+    expect(mealForTime(at(h, m))).toBe(meal);
   });
 });

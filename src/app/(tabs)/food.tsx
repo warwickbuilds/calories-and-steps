@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { CaloriesChart } from '@/components/CaloriesChart';
 import { FoodIcon } from '@/components/FoodIcon';
+import { AddFoodFab, FAB_CLEARANCE } from '@/components/AddFoodFab';
 import { AddButton, Badge, Card, IconButton, ProgressBar, Screen, Segmented, SplitBar, Text } from '@/components/ui';
 import { useCaloriesRange, useDayItems, useDayTotals, useTargets } from '@/hooks/data';
 import { useToday } from '@/hooks/useToday';
@@ -69,6 +70,8 @@ export default function FoodScreen() {
     <Screen
       eyebrow={formatLongDate(fromLocalDateString(day))}
       title={isToday ? 'Calories' : dayLabel(day, today)}
+      floating={<AddFoodFab day={day} />}
+      floatingClearance={FAB_CLEARANCE}
       right={
         <View style={styles.nav}>
           <IconButton icon={ChevronLeft} accessibilityLabel="Previous day" onPress={() => shift(-1)} />
