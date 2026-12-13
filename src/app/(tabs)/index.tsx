@@ -7,6 +7,7 @@ import { BackupReminder } from '@/components/BackupCard';
 import { FoodIcon } from '@/components/FoodIcon';
 import { UpdateBanner } from '@/components/UpdateBanner';
 import { WeightLogCard } from '@/components/WeightLogCard';
+import { AddFoodFab, FAB_CLEARANCE } from '@/components/AddFoodFab';
 import { AddButton, ArcGauge, Badge, Card, IconButton, ProgressBar, Screen, SplitBar, Text } from '@/components/ui';
 import { useDayItems, useDayTotals, useProfile, useTargets } from '@/hooks/data';
 import { connectSteps, useDaySteps, useStepsSync } from '@/hooks/steps';
@@ -44,6 +45,8 @@ export default function TodayScreen() {
     <Screen
       eyebrow={formatLongDate(fromLocalDateString(today))}
       title="Today"
+      floating={<AddFoodFab day={today} />}
+      floatingClearance={FAB_CLEARANCE}
       right={<IconButton icon={Settings} accessibilityLabel="Settings" onPress={() => router.push('/settings')} />}>
       <UpdateBanner />
       <BackupReminder />

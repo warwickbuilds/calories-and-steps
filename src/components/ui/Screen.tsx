@@ -23,6 +23,8 @@ export function Screen({
   eyebrow,
   right,
   footer,
+  floating,
+  floatingClearance = 0,
   edges = ['top'],
   children,
 }: PropsWithChildren<{
@@ -30,6 +32,10 @@ export function Screen({
   eyebrow?: string;
   right?: ReactNode;
   footer?: ReactNode;
+  /** Absolutely positioned element over the scroll view, such as a floating add button. */
+  floating?: ReactNode;
+  /** Extra bottom scroll space so the last card can scroll clear of `floating`. */
+  floatingClearance?: number;
   edges?: Edge[];
 }>) {
   const { colors } = useTheme();
@@ -44,7 +50,10 @@ export function Screen({
       <View style={styles.flex}>
         <KeyboardAwareScrollView
           style={styles.flex}
-          contentContainerStyle={styles.content}
+          contentContainerStyle={[
+            styles.content,
+            floatingClearance ? { paddingBottom: space[7] + floatingClearance } : null,
+          ]}
           keyboardShouldPersistTaps="handled"
           bottomOffset={KEYBOARD_GAP + (footer ? footerHeight : 0)}>
           {title ? (
@@ -64,6 +73,7 @@ export function Screen({
           ) : null}
           {children}
         </KeyboardAwareScrollView>
+        {floating}
         {footer ? (
           <KeyboardStickyView offset={{ closed: 0, opened: footerOpened }}>
             <View
