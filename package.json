@@ -1,6 +1,6 @@
 {
   "name": "calories-and-steps",
-  "version": "0.31.0",
+  "version": "0.31.1",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
@@ -94,6 +94,12 @@
   "overrides": {
     "@esbuild-kit/core-utils": {
       "esbuild": "^0.25.0"
-    }
+    },
+    "cross-spawn": "^7.1.1",
+    "node-forge": "^1.4.4",
+    "css-what": "^8.1.0",
+    "minimatch@>=7": "^11.0.8",
+    "test-exclude@6": "^7.0.2",
+    "glob@>=7": "^14.0.6"
   }
 }
